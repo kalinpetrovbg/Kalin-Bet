@@ -1,0 +1,57 @@
+{
+  "uid": "kafka-overview",
+  "title": "Kafka Overview",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Brokers Up",
+      "gridPos": { "h":6, "w":3, "x":0, "y":0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "kafka_brokers", "refId": "A" }]
+    },
+    {
+      "type":"bargauge","title":"Current Produce Rate by Topic",
+      "gridPos":{"h":6, "w":9, "x":3, "y":0},
+      "datasource":{"type":"prometheus","uid":"prometheus"},
+      "targets":[{"refId":"A","expr":"sum by (topic) (rate(kafka_topic_partition_current_offset[$__rate_interval]))"}],
+      "options":{"reduceOptions":{"calcs":["lastNotNull"]}}
+    },
+    {
+      "type": "timeseries",
+      "title": "Lag by Group",
+      "gridPos": { "h": 8, "w": 12, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (consumergroup) (kafka_consumergroup_lag)", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Topic Produce Rate (/s)",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (topic) (rate(kafka_topic_partition_current_offset[$__rate_interval]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Oldest vs Current Offset (by Topic)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (topic) (kafka_topic_partition_current_offset)", "refId": "A" },
+        { "expr": "sum by (topic) (kafka_topic_partition_oldest_offset)", "refId": "B" }
+      ]
+    }
+  ]
+}

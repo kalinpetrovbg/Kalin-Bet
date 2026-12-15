@@ -1,0 +1,426 @@
+{
+  "uid": "exec-overview-v2",
+  "title": "Executive Overview",
+  "tags": [
+    "exec",
+    "business"
+  ],
+  "timezone": "",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "editable": true,
+  "graphTooltip": 0,
+  "panels": [
+
+     {
+        "id": 1,
+        "type": "stat",
+        "title": "Gross Gaming Revenue (All time)",
+        "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+        "options": {
+          "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+          "orientation": "horizontal",
+          "textMode": "auto",
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currency:eur",
+            "decimals": 2,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [ { "color": "red" }, { "color": "green", "value": 0 } ]
+            }
+          },
+          "overrides": []
+        },
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "targets": [
+          {
+            "refId": "A",
+            "rawSql": "SELECT IFNULL(sum(bet_amount) - sum(payout_amount), 0) AS ggr FROM casino.spins_raw",
+            "format": 1
+          }
+        ]
+      },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Gross Gaming Revenue (Profit, last 1h)",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0 },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:eur",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red"
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "\nSELECT IFNULL(sum(bet_amount) - sum(payout_amount), 0) AS ggr\nFROM casino.spins_raw\nWHERE $__timeFilter(ts)\n",
+          "format": 1
+        }
+      ]
+    },
+
+
+      {
+        "id": 3,
+        "type": "stat",
+        "title": "Return To Player (All time)",
+        "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+        "options": {
+          "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+          "orientation": "horizontal",
+          "textMode": "auto",
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 2,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [ { "color": "green" }, { "color": "red", "value": 100 } ]
+            }
+          },
+          "overrides": []
+        },
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "targets": [
+          {
+            "refId": "A",
+            "rawSql": "SELECT IFNULL(sum(payout_amount) / NULLIF(sum(bet_amount), 0), 0) * 100 AS rtp FROM casino.spins_raw",
+            "format": 1
+          }
+        ]
+      },
+
+
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Return To Player (last 1h)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+                    { "color": "green" },
+                    { "color": "red", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "\nSELECT IFNULL(sum(payout_amount) / NULLIF(sum(bet_amount), 0), 0) * 100 AS rtp\nFROM casino.spins_raw\nWHERE $__timeFilter(ts)\n",
+          "format": 1
+        }
+      ]
+    },
+
+
+      {
+        "id": 5,
+        "type": "stat",
+        "title": "Win Rate (All time)",
+        "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+        "options": {
+          "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+          "orientation": "horizontal",
+          "textMode": "auto",
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 2,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [ { "color": "green" }, { "color": "red", "value": 50 } ]
+            }
+          },
+          "overrides": []
+        },
+        "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+        "targets": [
+          {
+            "refId": "A",
+            "rawSql": "SELECT IFNULL(countIf(payout_amount > 0) / NULLIF(count(), 0), 0) * 100 AS win_rate FROM casino.spins_raw",
+            "format": 1
+          }
+        ]
+      },
+
+
+
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Win Rate (last 1h)",
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green" },
+              { "color": "red", "value": 50 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "\nSELECT IFNULL(countIf(payout_amount > 0) / NULLIF(count(), 0), 0) * 100 AS win_rate\nFROM casino.spins_raw\nWHERE $__timeFilter(ts)\n",
+          "format": 1
+        }
+      ]
+    },
+
+
+        {
+      "id": 4,
+      "type": "table",
+      "title": "🏆 Leaderboard — Top 10 Players Net Profit",
+      "gridPos": { "h": 12, "w": 8, "x": 0, "y": 4 },
+      "options": {
+        "showHeader": true,
+        "footer": {
+          "show": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "center"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "player_id"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 120
+              },
+              {
+                "id": "custom.align",
+                "value": "center"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "net_profit"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:eur"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red"
+                    },
+                    {
+                      "color": "green",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-text"
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [],
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT player_id, profit AS net_profit FROM leaderboard_top ORDER BY net_profit DESC LIMIT 10",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Profit Trend (last 1h)",
+      "gridPos": { "h": 12, "w": 16, "x": 12, "y": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:eur",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red" },
+              { "color": "yellow", "value": 0 },
+              { "color": "green",  "value": 1 }
+            ]
+          },
+          "custom": {
+          "drawStyle": "line",
+          "lineInterpolation": "smooth",
+          "lineWidth": 2,
+          "fillOpacity": 70,
+          "gradientMode": "scheme",
+          "lineStyle": { "fill": "solid" },
+          "spanNulls": false,
+          "showPoints": "auto",
+          "pointSize": 12,
+          "stacking": { "mode": "none", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table", "showLegend": true, "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT toStartOfInterval(ts, INTERVAL 5 MINUTE) AS time, sum(bet_amount) - sum(payout_amount) AS ggr FROM spins_raw WHERE $__timeFilter(ts) GROUP BY time ORDER BY time",
+          "format": 0
+        }
+      ]
+    }
+  ]
+}

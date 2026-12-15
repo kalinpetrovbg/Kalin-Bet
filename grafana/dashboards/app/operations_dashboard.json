@@ -1,0 +1,174 @@
+{
+  "uid": "ops-overview-v2",
+  "title": "Operations Dashboard",
+  "tags": [
+    "ops",
+    "monitoring"
+  ],
+  "timezone": "",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "editable": true,
+  "graphTooltip": 0,
+  "panels": [
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Bets vs Payouts (last 1h)",
+      "gridPos": {"h": 9, "w": 19, "x": 0, "y": 0},
+      "fieldConfig": {
+        "defaults": {
+           "unit": "currency:eur",
+           "custom": {
+            "lineWidth": 3
+           }
+        },
+        "overrides": []
+      },
+      "options": {
+        "barRadius": 0.1,
+        "legend": {
+          "displayMode": "table",
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "\nSELECT\ntoStartOfInterval(ts, INTERVAL 5 MINUTE) AS time,\n  sum(bet_amount) AS bets,\n  sum(payout_amount) AS payouts\nFROM casino.spins_raw\nWHERE $__timeFilter(ts)\nGROUP BY time\nORDER BY time\n",
+          "format": 0
+        }
+      ]
+    },
+     {
+      "id": 2,
+      "type": "stat",
+      "title": "RTP — Cumulative (last 1 h)",
+      "gridPos": { "h": 9, "w": 5, "x": 19, "y": 0 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green" },
+              { "color": "red", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse" },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT IFNULL(sum(payout_amount) / NULLIF(sum(bet_amount), 0), 0) * 100 AS cumulative_rtp FROM spins_raw WHERE $__timeFilter(ts)",
+          "format": 1
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "barchart",
+      "title": "Spins Per 5 Minutes (last 1h)",
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 17},
+      "fieldConfig": {
+        "defaults": {
+           "custom": {
+            "lineWidth": 3
+           }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "\nSELECT\ntoStartOfInterval(ts, INTERVAL 5 MINUTE) AS time,\n  count() AS spins\nFROM spins_raw\nWHERE $__timeFilter(ts)\nGROUP BY time\nORDER BY time\n",
+          "format": 0
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "barchart",
+      "title": "Return To Player — Daily Trend",
+      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 17},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "green", "value": 100 },
+              { "color": "red",   "value": 100.000001 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "orientation": "vertical",
+          "colorBy": "value"
+        }
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "\nSELECT\n  toStartOfDay(ts) AS time,\n  IFNULL(sum(payout_amount) / NULLIF(sum(bet_amount), 0), 0) * 100 AS rtp\nFROM spins_raw\nGROUP BY time\nORDER BY time\n",
+          "format": 0
+        }
+      ]
+    }
+  ]
+}

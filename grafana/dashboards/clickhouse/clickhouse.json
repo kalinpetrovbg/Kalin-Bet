@@ -1,0 +1,160 @@
+{
+  "title": "ClickHouse Metrics",
+  "uid": "clickhouse_metrics",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "ClickHouse Status",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "targets": [ { "expr": "clickhouse_up", "refId": "A", "instant": true } ],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "red", "value": 0 }, { "color": "green", "value": 1 }
+          ]}
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Assigned Partitions",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "targets": [ { "expr": "clickhouse_kafka_assigned_partitions", "instant": true, "refId": "C" } ]
+    },
+    {
+      "type": "stat",
+      "title": "Kafka Consumer Errors (total)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "targets": [ { "expr": "clickhouse_kafka_consumer_errors_total", "refId": "B", "instant": true } ],
+      "fieldConfig": {
+        "defaults": { "unit": "none", "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null }, { "color": "red", "value": 1 }
+          ]}
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Consumers In Use",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "targets": [ { "expr": "clickhouse_kafka_consumers_in_use", "instant": true, "refId": "D" } ]
+    },
+    {
+      "type": "stat",
+      "title": "Consumer Errors (5m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "targets": [ { "expr": "increase(clickhouse_kafka_consumer_errors_total[5m])", "refId": "E", "instant": true } ],
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [
+            { "color": "green", "value": null }, { "color": "red", "value": 1 }
+          ]}
+        }
+      }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "CPU Usage (exporter process, s/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [ { "expr": "rate(process_cpu_seconds_total[5m])", "refId": "F", "legendFormat": "{{instance}}" } ],
+      "fieldConfig": { "defaults": { "unit": "s/s", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Resident Memory (bytes)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [ { "expr": "process_resident_memory_bytes", "refId": "G", "legendFormat": "{{instance}}" } ],
+      "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "palette-classic" } } }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Virtual Memory (bytes)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [ { "expr": "process_virtual_memory_bytes", "refId": "H", "legendFormat": "{{instance}}" } ],
+      "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Go Routines",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [ { "expr": "go_goroutines", "refId": "I", "legendFormat": "{{instance}}" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" } } }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Messages Polled / s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "targets": [ { "expr": "rate(clickhouse_kafka_messages_polled_total[1m])", "refId": "J" } ],
+      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Messages Read / s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "targets": [ { "expr": "rate(clickhouse_kafka_messages_read_total[1m])", "refId": "K" } ],
+      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } } }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Rows Read / s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 28 },
+      "targets": [ { "expr": "rate(clickhouse_kafka_rows_read_total[1m])", "refId": "L" } ],
+      "fieldConfig": { "defaults": { "unit": "rows", "color": { "mode": "palette-classic" } } }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Commits / s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 36 },
+      "targets": [ { "expr": "rate(clickhouse_kafka_commits_total[1m])", "refId": "M" } ],
+      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Rebalance Assignments (5m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 36 },
+      "targets": [ { "expr": "increase(clickhouse_kafka_rebalance_assignments_total[5m])", "refId": "N" } ],
+      "fieldConfig": { "defaults": { "unit": "none", "color": { "mode": "palette-classic" } } }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Background Reads / s",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 44 },
+      "targets": [ { "expr": "rate(clickhouse_kafka_background_reads_total[1m])", "refId": "O" } ],
+      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Kafka Threads",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 44 },
+      "targets": [ { "expr": "clickhouse_kafka_librdkafka_threads", "refId": "P" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "palette-classic" } } }
+    }
+  ]
+}

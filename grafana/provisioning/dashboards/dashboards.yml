@@ -1,0 +1,27 @@
+# ./grafana/provisioning/dashboards/providers.yaml
+apiVersion: 1
+providers:
+  - name: "App dashboards"
+    folder: "Casino"
+    type: file
+    options: { path: /etc/grafana/dashboards/app }
+
+  - name: "ClickHouse"
+    folder: "ClickHouse"
+    type: file
+    options: { path: /etc/grafana/dashboards/clickhouse }
+
+  - name: "Redis"
+    folder: "Redis"
+    type: file
+    options: { path: /etc/grafana/dashboards/redis }
+
+  - name: "Kafka"
+    folder: "Kafka"
+    type: file
+    options: { path: /etc/grafana/dashboards/kafka }
+
+  - name: "Postgres"
+    folder: "Postgres"
+    type: file
+    options: { path: /etc/grafana/dashboards/postgres }

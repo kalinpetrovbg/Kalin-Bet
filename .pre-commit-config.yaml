@@ -1,0 +1,36 @@
+repos:
+
+  - repo: https://github.com/pycqa/autoflake
+    rev: v2.2.0
+    hooks:
+      - id: autoflake
+        name: autoflake
+        entry: autoflake
+        language: python
+        types: [python]
+        args: ["--in-place", "--remove-unused-variables", "--remove-all-unused-imports"]
+        files: '^(backend|frontend)/'
+
+
+  - repo: https://github.com/charliermarsh/ruff-pre-commit
+    rev: v0.0.290
+    hooks:
+      - id: ruff
+        args: ["--fix", "--select=F"]
+        files: '^(backend|frontend)/'
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args: ["--profile", "black"]
+        files: .*
+        exclude: ^(\.venv/|venv/)
+
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        args: ["--line-length", "90"]
+        files: .*
+        exclude: ^(\.venv/|venv/)
